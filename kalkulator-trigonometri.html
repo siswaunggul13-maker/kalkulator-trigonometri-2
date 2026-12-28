@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Laboratorium Trigonometri — Kalkulator Trigonometri</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#040914;--bg2:#071224;--card:#0a1830;--card2:#0d1f3d;--line:#164e63;--line2:#155e75;
+ --cyan:#22d3ee;--cyan2:#67e8f9;--purple:#c084fc;--green:#34d399;--amber:#fbbf24;--red:#fb7185;
+ --text:#e2e8f0;--muted:#94a3b8;--muted2:#64748b;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+ radial-gradient(900px 500px at 85% -10%,rgba(34,211,238,.14),transparent 60%),
+ radial-gradient(800px 500px at -10% 30%,rgba(168,85,247,.10),transparent 60%),
+ linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px),
+ var(--bg);
+ background-size:auto,auto,34px 34px,34px 34px,auto;
+ color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));min-height:100vh}
+button,input{font:inherit}
+button{min-height:40px;cursor:pointer}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;color:var(--cyan2)}
+/* ---------- Splash ---------- */
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;max-width:100vw;
+ background:radial-gradient(700px 420px at 50% 32%,rgba(34,211,238,.16),transparent 65%),radial-gradient(600px 400px at 80% 90%,rgba(168,85,247,.12),transparent 60%);background-color:#020611}
+#splash.hide{display:none}
+.splash-badge{border:1px solid var(--line2);color:var(--cyan2);border-radius:999px;padding:7px 16px;font-size:12px;letter-spacing:.14em;font-weight:700;background:rgba(8,47,73,.5);max-width:100%;overflow-wrap:anywhere;line-height:1.5}
+.splash-tri{margin:26px 0 6px;filter:drop-shadow(0 0 18px rgba(34,211,238,.55))}
+#splash h1{margin:8px 0 4px;font-size:clamp(38px,8vw,72px);line-height:1.02;letter-spacing:.01em;font-weight:900}
+#splash h1 .grad{background:linear-gradient(90deg,#fff,var(--cyan) 55%,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash .slogan{color:#cbd5e1;font-size:clamp(16px,3vw,21px);margin:10px 0 28px}
+.btn-start{background:linear-gradient(90deg,#06b6d4,#818cf8);color:#04121f;border:0;border-radius:14px;padding:16px 34px;font-weight:900;letter-spacing:.06em;font-size:16px;box-shadow:0 10px 34px rgba(34,211,238,.35);max-width:100%;white-space:normal;line-height:1.45}
+.btn-start:hover{filter:brightness(1.1)}
+.splash-foot{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;color:var(--muted2);font-size:13px}
+/* ---------- Header ---------- */
+.strip{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center;padding:9px 18px;border-bottom:1px solid rgba(21,94,117,.55);background:rgba(4,12,28,.85);font-size:13px;color:var(--muted)}
+.strip .dot{color:var(--green)}
+.strip .clock{font-family:ui-monospace,Consolas,monospace;color:var(--cyan2)}
+header.top{max-width:1240px;margin:0 auto;padding:22px 18px 6px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+header.top h1{margin:0;font-size:clamp(30px,5.4vw,52px);font-weight:900;line-height:1.05}
+header.top h1 .grad{background:linear-gradient(90deg,var(--cyan),#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+header.top .sub{color:var(--muted);margin:8px 0 0;font-size:15.5px;max-width:640px}
+.head-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:rgba(8,47,73,.55);border:1px solid var(--line2);color:var(--cyan2);border-radius:12px;padding:10px 16px;font-weight:700}
+.btn:hover{border-color:var(--cyan);color:#fff}
+.btn.primary{background:linear-gradient(90deg,#0891b2,#6366f1);color:#fff;border:0}
+.avatar-btn{display:flex;align-items:center;gap:10px;background:rgba(8,47,73,.55);border:1px solid var(--line2);border-radius:999px;padding:5px 16px 5px 5px;color:var(--text);font-weight:700}
+.avatar-btn img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--cyan)}
+/* ---------- Tabs ---------- */
+nav.tabs{max-width:1240px;margin:18px auto 0;padding:0 18px;display:flex;gap:8px;flex-wrap:wrap}
+nav.tabs button{flex:1 1 120px;background:rgba(10,24,48,.85);border:1px solid var(--line);color:var(--muted);border-radius:14px 14px 0 0;padding:13px 8px;font-weight:800;letter-spacing:.08em;font-size:13.5px;border-bottom:0}
+nav.tabs button.active{background:var(--card);color:var(--cyan2);border-color:var(--cyan);box-shadow:inset 0 3px 0 var(--cyan)}
+main{max-width:1240px;margin:0 auto;padding:0 18px 30px}
+.panel{display:none;background:linear-gradient(180deg,rgba(10,24,48,.92),rgba(6,16,34,.92));border:1px solid var(--line);border-radius:0 0 20px 20px;padding:22px}
+.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0 0 12px;font-size:16px;letter-spacing:.04em}
+.card h3 .ic{color:var(--cyan)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-main{display:grid;grid-template-columns:minmax(320px,5fr) 7fr;gap:18px;align-items:start}
+@media(max-width:900px){.grid-main,.grid2{grid-template-columns:1fr}.panel{padding:14px}}
+/* presets & modes */
+.presets{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px}
+.presets button{background:rgba(8,47,73,.6);border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:9px 15px;font-weight:700;font-size:13.5px}
+.presets button:hover,.presets button.on{border-color:var(--cyan);color:var(--cyan2);box-shadow:0 0 0 1px var(--cyan) inset}
+.presets button.exp{border-color:#7e22ce;color:var(--purple);background:rgba(88,28,135,.28)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+@media(max-width:520px){.modes{grid-template-columns:1fr}}
+.mode{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;cursor:pointer;min-height:44px}
+.mode input{margin-top:3px;accent-color:var(--cyan);width:18px;height:18px;flex:none}
+.mode b{display:block;font-size:14.5px}
+.mode span{color:var(--muted);font-size:12.5px}
+.mode:has(input:checked){border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset;background:rgba(8,47,73,.75)}
+/* inputs */
+.field{margin-bottom:16px}
+.field .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px}
+.field label{font-weight:700;font-size:14.5px}
+.field label .sym{color:var(--cyan);font-family:ui-monospace,Consolas,monospace}
+.field .unit{color:var(--muted2);font-size:12px;font-weight:400}
+.field input[type=number]{width:104px;background:#04101f;border:1px solid var(--line2);border-radius:10px;color:var(--cyan2);font-family:ui-monospace,Consolas,monospace;font-size:16px;padding:9px 11px;text-align:right}
+.field input[type=range]{width:100%;accent-color:var(--cyan);height:36px;margin:0}
+.field .scale{display:flex;justify-content:space-between;color:var(--muted2);font-size:11.5px;font-family:ui-monospace,Consolas,monospace}
+.convention{color:var(--muted);font-size:13.5px;line-height:1.65;border-top:1px dashed var(--line);padding-top:13px;margin-top:4px}
+.convention b{color:var(--cyan2)}
+/* visualization */
+.viz-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.badge{border-radius:999px;padding:7px 15px;font-weight:800;font-size:13px;border:1px solid}
+.badge.ok{color:var(--green);border-color:var(--green);background:rgba(6,78,59,.35)}
+.badge.two{color:var(--amber);border-color:var(--amber);background:rgba(120,53,15,.35)}
+.badge.bad{color:var(--red);border-color:var(--red);background:rgba(136,19,55,.35)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:10px 0 2px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.sol-toggle{display:none;gap:9px;margin-top:12px;flex-wrap:wrap}
+.sol-toggle.show{display:flex}
+.sol-toggle button{flex:1;background:rgba(120,53,15,.3);border:1px solid var(--amber);color:var(--amber);border-radius:12px;padding:11px;font-weight:800}
+.sol-toggle button.on{background:var(--amber);color:#1c1005}
+.warn{display:none;border:1px solid var(--red);background:rgba(136,19,55,.28);color:#fecdd3;border-radius:14px;padding:14px 16px;line-height:1.6;margin-top:14px}
+.warn.show{display:block}
+svg.tri{width:100%;height:auto;display:block;background:
+ linear-gradient(rgba(34,211,238,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.07) 1px,transparent 1px),#050f22;
+ background-size:28px 28px,28px 28px,auto;border:1px solid var(--line);border-radius:14px}
+/* results */
+.results{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+@media(max-width:900px){.results{grid-template-columns:repeat(2,1fr)}}
+.res{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;text-align:center}
+.res .k{color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.05em}
+.res .v{font-family:ui-monospace,Consolas,monospace;font-size:clamp(19px,3vw,25px);color:var(--cyan2);margin-top:5px;font-weight:700}
+.res.calc .v{color:var(--purple)}
+.res.area{border-color:var(--green)}.res.area .v{color:var(--green)}
+.res .tag{font-size:11px;color:var(--muted2);margin-top:3px}
+.method{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+@media(max-width:900px){.method{grid-template-columns:1fr}}
+.method p{color:#cbd5e1;line-height:1.7;margin:0}
+.formula{background:#04101f;border:1px solid var(--line);border-radius:12px;padding:13px 16px;font-family:ui-monospace,Consolas,monospace;color:var(--cyan2);text-align:center;font-size:15.5px;margin:10px 0;overflow-wrap:anywhere;white-space:normal;line-height:1.6}
+.analysis{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.analysis li{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 15px;line-height:1.6;color:#cbd5e1;font-size:14.5px}
+.analysis li b{color:var(--cyan2)}
+/* steps */
+.steps-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.known-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+@media(max-width:800px){.known-grid{grid-template-columns:1fr}}
+.known-grid .card{padding:15px}
+.known-grid p{margin:0;color:#cbd5e1;line-height:1.65;font-size:14.5px}
+.step{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;transition:border-color .3s,box-shadow .3s,background .3s}
+.step .no{display:inline-flex;width:30px;height:30px;border-radius:50%;background:rgba(8,47,73,.9);border:1px solid var(--cyan);color:var(--cyan2);align-items:center;justify-content:center;font-weight:900;margin-right:10px;vertical-align:middle}
+.step h4{display:inline;font-size:15.5px}
+.step .formula{text-align:left;white-space:normal;line-height:1.7}
+.step .sub{color:var(--muted);line-height:1.65;font-size:14.5px}
+.step .out{color:var(--green);font-weight:800;font-family:ui-monospace,Consolas,monospace;margin-top:8px}
+.step.hl{border-color:var(--amber);box-shadow:0 0 0 2px rgba(251,191,36,.55),0 8px 30px rgba(251,191,36,.12);background:rgba(69,39,6,.35)}
+.check{border:1px solid var(--green);background:rgba(6,78,59,.25);border-radius:14px;padding:16px 18px;line-height:1.7;color:#d1fae5}
+/* generic content cards */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:1000px){.cards3,.cards4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.cards3,.cards4{grid-template-columns:1fr}}
+.exp-card,.mat-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:19px;text-align:left;color:var(--text);width:100%}
+.exp-card h3,.mat-card h3{margin:0 0 9px;font-size:16.5px}
+.exp-card p,.mat-card p{color:var(--muted);line-height:1.65;margin:0 0 12px;font-size:14.5px}
+.exp-card .go{color:var(--purple);font-weight:800}
+.mat-card:hover,.mat-card.on{border-color:var(--cyan)}
+.mat-detail{margin-top:18px;line-height:1.75;color:#cbd5e1}
+.mat-detail h3{color:var(--cyan2)}
+.section-intro{color:var(--muted);line-height:1.7;margin:0 0 18px;max-width:820px}
+h2.sec{margin:4px 0 8px;font-size:clamp(22px,4vw,30px)}
+h2.sec .grad{background:linear-gradient(90deg,var(--cyan),#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* quiz */
+.levels{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
+.levels button{background:rgba(8,47,73,.6);border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:10px 18px;font-weight:800}
+.levels button.on{border-color:var(--cyan);color:var(--cyan2);box-shadow:0 0 0 1px var(--cyan) inset}
+.quiz-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:14px;margin-bottom:10px}
+.progress{height:10px;background:#04101f;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:18px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#06b6d4,#818cf8);transition:width .4s}
+.quiz-q{font-size:18px;line-height:1.65;font-weight:700;margin:0 0 16px}
+.opts{display:grid;gap:11px}
+.opts button{text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:15px 17px;font-size:15.5px;line-height:1.5}
+.opts button:hover:not(:disabled){border-color:var(--cyan)}
+.opts button .letter{display:inline-flex;width:30px;height:30px;border-radius:9px;background:rgba(8,47,73,.9);border:1px solid var(--line2);color:var(--cyan2);align-items:center;justify-content:center;font-weight:900;margin-right:11px}
+.opts button.correct{border-color:var(--green);background:rgba(6,78,59,.4)}
+.opts button.wrong{border-color:var(--red);background:rgba(136,19,55,.35)}
+.opts button:disabled{cursor:default;opacity:.92}
+.feedback{display:none;margin-top:16px;border-radius:14px;padding:16px 18px;line-height:1.7}
+.feedback.show{display:block}
+.feedback.ok{border:1px solid var(--green);background:rgba(6,78,59,.25)}
+.feedback.no{border:1px solid var(--red);background:rgba(136,19,55,.22)}
+.quiz-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:16px}
+.score-big{font-family:ui-monospace,Consolas,monospace;font-size:52px;color:var(--cyan2);text-align:center;margin:8px 0}
+/* modal */
+.modal{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(1,4,12,.82);backdrop-filter:blur(4px)}
+.modal.open{display:flex}
+.modal-box{background:linear-gradient(180deg,#0b1d3a,#071224);border:1px solid var(--cyan);border-radius:20px;max-width:460px;width:100%;padding:26px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.6);max-height:92vh;overflow:auto}
+.modal-box h3{margin:6px 0 8px;font-size:21px}
+.modal-box p{color:var(--muted);line-height:1.65}
+.modal-box input[type=password]{width:100%;background:#04101f;border:1px solid var(--line2);border-radius:12px;color:#fff;font-size:18px;padding:14px;text-align:center;letter-spacing:.2em;margin:12px 0}
+.pin-err{display:none;color:var(--red);font-weight:700;margin:4px 0 10px}
+.pin-err.show{display:block}
+.modal-actions{display:flex;gap:11px;margin-top:8px}
+.modal-actions button{flex:1;border-radius:12px;padding:13px;font-weight:800}
+.dev-photo{width:118px;height:118px;border-radius:50%;object-fit:cover;border:3px solid var(--cyan);box-shadow:0 0 26px rgba(34,211,238,.4)}
+.dev-logo{width:64px;height:64px;object-fit:contain;margin-top:-26px;position:relative;background:#fff;border-radius:16px;padding:5px;border:2px solid var(--cyan)}
+.dev-name{font-size:22px;font-weight:900;margin:12px 0 3px}
+.dev-role{color:var(--cyan2);font-weight:700}
+footer{max-width:1240px;margin:0 auto;padding:8px 18px 34px;text-align:center;color:var(--muted2);line-height:1.8;font-size:13.5px}
+footer .slogan{color:var(--muted);font-weight:700}
+.grid-main>*,.grid2>*,.method>*,.known-grid>*,.cards3>*,.cards4>*,.results>*,.modes>*{min-width:0}
+.card,.step,.check,.analysis li,.mat-detail{min-width:0;overflow-wrap:break-word}
+.formula{max-width:100%}
+img,svg{max-width:100%}
+@media(max-width:600px){header.top{padding-top:16px}nav.tabs button{flex:1 1 30%;border-radius:12px;border-bottom:1px solid var(--line)}nav.tabs{margin-bottom:12px}.panel{border-radius:18px}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" role="dialog" aria-label="Pembuka Laboratorium Trigonometri">
+  <div class="splash-badge">● INTERACTIVE TRIGONOMETRY LEARNING LABORATORY</div>
+  <svg class="splash-tri" width="170" height="140" viewBox="0 0 170 140" aria-hidden="true">
+    <polygon points="85,12 158,124 12,124" fill="rgba(34,211,238,.08)" stroke="#22d3ee" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="85,38 132,110 38,110" fill="none" stroke="#c084fc" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"/>
+    <circle cx="85" cy="12" r="6" fill="#22d3ee"/><circle cx="158" cy="124" r="6" fill="#c084fc"/><circle cx="12" cy="124" r="6" fill="#34d399"/>
+    <text x="85" y="99" text-anchor="middle" fill="#67e8f9" font-size="19" font-weight="800" font-family="ui-monospace,monospace">sin · cos</text>
+  </svg>
+  <h1>KALKULATOR<br><span class="grad">TRIGONOMETRI</span></h1>
+  <p class="slogan">Hitung. Visualisasikan. Pahami.</p>
+  <button class="btn-start" id="btnMulai" type="button">▶&nbsp; MULAI EKSPLORASI TRIGONOMETRI</button>
+  <div class="splash-foot">Game Created by Pak Khai - 2026</div>
+</div>
+
+<div class="strip">
+  <span><span class="dot">●</span> Laboratorium Pembelajaran Trigonometri Digital</span>
+  <span class="clock" id="clock">—</span>
+</div>
+
+<header class="top">
+  <div>
+    <h1>KALKULATOR <span class="grad">TRIGONOMETRI</span></h1>
+    <p class="sub">Memahami Aturan Sinus dan Aturan Cosinus melalui simulasi segitiga yang hidup — geser, amati, lalu buktikan dengan langkah penyelesaian.</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn" id="btnFullscreen" type="button">⛶ Layar Penuh</button>
+    <button class="btn primary" id="btnDownload" type="button">🔒 Unduh HTML</button>
+    <button class="avatar-btn" id="btnProfile" type="button" aria-label="Profil Pengembang">
+      <img src="https://lh3.googleusercontent.com/d/1evnjmMrNf0-B8VAlVrOg3DHlov92WRPM" alt="Foto Zainal Abidin">
+      <span>Profil Pengembang</span>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="Menu utama">
+  <button type="button" data-tab="kalkulator" class="active">🧮 KALKULATOR</button>
+  <button type="button" data-tab="simulasi">🧪 SIMULASI</button>
+  <button type="button" data-tab="materi">📚 MATERI</button>
+  <button type="button" data-tab="kuis">🏆 KUIS</button>
+  <button type="button" data-tab="tentang">ℹ️ TENTANG</button>
+</nav>
+
+<main>
+<!-- ============ KALKULATOR ============ -->
+<section class="panel active" id="panel-kalkulator">
+  <div class="presets" id="presets" aria-label="Preset cepat"></div>
+  <div class="grid-main">
+    <div class="card">
+      <h3><span class="ic">◆</span> MODE &amp; DATA DIKETAHUI</h3>
+      <div class="modes" id="modes"></div>
+      <div id="fields"></div>
+      <p class="convention"><b>Konvensi:</b> sisi <b>a</b> berhadapan dengan sudut <b>A</b>, sisi <b>b</b> berhadapan dengan sudut <b>B</b>, dan sisi <b>c</b> berhadapan dengan sudut <b>C</b>. Panjang sisi dalam <b>cm</b>, besar sudut dalam <b>derajat (°)</b>. Hasil berubah <b>real-time</b> — tidak perlu tombol Hitung.</p>
+    </div>
+    <div class="card">
+      <div class="viz-head">
+        <h3 style="margin:0"><span class="ic">◆</span> VISUALISASI SEGITIGA</h3>
+        <span class="badge ok" id="badge">Tepat Satu Segitiga</span>
+      </div>
+      <svg class="tri" id="triSvg" viewBox="0 0 640 420" role="img" aria-label="Gambar segitiga hasil perhitungan"></svg>
+      <div class="legend">
+        <span><i style="background:var(--cyan)"></i>Diketahui</span>
+        <span><i style="background:var(--purple)"></i>Dihitung</span>
+        <span><i style="background:var(--amber)"></i>Kemungkinan lain (putus-putus)</span>
+      </div>
+      <div class="sol-toggle" id="solToggle">
+        <button type="button" data-sol="0" class="on">Lihat Segitiga 1</button>
+        <button type="button" data-sol="1">Lihat Segitiga 2</button>
+      </div>
+      <div class="warn" id="warnBox" role="alert"></div>
+    </div>
+  </div>
+
+  <div class="results" id="results"></div>
+
+  <div class="method">
+    <div class="card">
+      <h3><span class="ic">◆</span> METODE</h3>
+      <p id="methodName" style="font-weight:800;color:var(--cyan2);font-size:17px"></p>
+      <div class="formula" id="methodFormula"></div>
+      <p id="methodWhy"></p>
+    </div>
+    <div class="card">
+      <h3><span class="ic">◆</span> ANALISIS PERUBAHAN</h3>
+      <ul class="analysis" id="analysis"></ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="steps-head">
+      <h3 style="margin:0"><span class="ic">◆</span> CARA PENYELESAIAN LANGKAH DEMI LANGKAH</h3>
+      <button class="btn" id="btnHighlight" type="button">✨ Sorot Tahap Demi Tahap</button>
+    </div>
+    <div class="known-grid">
+      <div class="card"><h3>Diketahui</h3><p id="knownText"></p></div>
+      <div class="card"><h3>Ditanyakan</h3><p id="askedText"></p></div>
+      <div class="card"><h3>Mengapa Metode Ini?</h3><p id="whyText"></p></div>
+    </div>
+    <div id="steps"></div>
+    <div class="check" id="checkBox"></div>
+  </div>
+</section>
+
+<!-- ============ SIMULASI ============ -->
+<section class="panel" id="panel-simulasi">
+  <h2 class="sec">🧪 Simulasi <span class="grad">Eksperimen Terpandu</span></h2>
+  <p class="section-intro">Tiga eksperimen untuk menemukan sendiri pola Aturan Sinus dan Aturan Cosinus. Tekan tombol mulai — Kalkulator akan terkonfigurasi otomatis, lalu geser slider-nya dan amati apa yang berubah dan apa yang tetap.</p>
+  <div class="cards3" id="expCards"></div>
+  <div class="card" style="margin-top:18px">
+    <h3><span class="ic">◆</span> PERTANYAAN KUNCI UNTUK DISKUSI</h3>
+    <ul class="analysis" id="keyQuestions"></ul>
+  </div>
+</section>
+
+<!-- ============ MATERI ============ -->
+<section class="panel" id="panel-materi">
+  <h2 class="sec">📚 Materi <span class="grad">Aturan Sinus &amp; Cosinus</span></h2>
+  <p class="section-intro">Delapan kartu materi ringkas. Klik kartu untuk membaca penjelasan lengkapnya di bawah.</p>
+  <div class="cards4" id="matCards"></div>
+  <div class="card mat-detail" id="matDetail"></div>
+</section>
+
+<!-- ============ KUIS ============ -->
+<section class="panel" id="panel-kuis">
+  <h2 class="sec">🏆 Kuis <span class="grad">Uji Pemahaman</span></h2>
+  <p class="section-intro">Tiga level, masing-masing 3 soal pilihan ganda. Jawaban langsung dinilai dan dibahas dengan rumusnya.</p>
+  <div class="levels" id="quizLevels"></div>
+  <div class="card" id="quizCard"></div>
+</section>
+
+<!-- ============ TENTANG ============ -->
+<section class="panel" id="panel-tentang">
+  <h2 class="sec">ℹ️ Tentang <span class="grad">Laboratorium Ini</span></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="ic">◆</span> TUJUAN</h3>
+      <p style="color:#cbd5e1;line-height:1.75;margin:0">Laboratorium Trigonometri membantu siswa <b>menghitung, memvisualisasikan, dan memahami</b> segitiga sembarang: memilih antara Aturan Sinus dan Aturan Cosinus, mengenali kasus ambigu yang menghasilkan dua segitiga, serta memeriksa kewajaran hasil. Setiap angka yang berubah pada slider langsung tercermin pada gambar segitiga, hasil, dan langkah penyelesaiannya.</p>
+    </div>
+    <div class="card">
+      <h3><span class="ic">◆</span> PRINSIP EDUKASI</h3>
+      <p style="color:#cbd5e1;line-height:1.75;margin:0">Prediksi dulu, baru amati. Siswa diajak menebak pengaruh perubahan sudut/sisi, menguji tebakannya lewat eksperimen terpandu, lalu membuktikan dengan rumus. Nilai yang <span style="color:var(--cyan2)">diketahui</span> dan yang <span style="color:var(--purple)">dihitung</span> dibedakan warnanya agar alur berpikir selalu terlihat.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3><span class="ic">◆</span> ARSITEKTUR APLIKASI</h3>
+    <div class="cards4" style="margin-top:6px">
+      <div class="card" style="background:var(--card2)"><h3>1 · Validation</h3><p style="color:var(--muted);line-height:1.65;margin:0">Memeriksa sudut &lt; 180°, jumlah dua sudut, ketaksamaan segitiga, dan nilai sin B ≤ 1 sebelum menghitung.</p></div>
+      <div class="card" style="background:var(--card2)"><h3>2 · Solver</h3><p style="color:var(--muted);line-height:1.65;margin:0">Mesin hitung empat mode (dua sudut+sisi, sudut apit, tiga sisi, kasus ambigu) termasuk dua solusi.</p></div>
+      <div class="card" style="background:var(--card2)"><h3>3 · Visualisasi</h3><p style="color:var(--muted);line-height:1.65;margin:0">Segitiga digambar proporsional terhadap sisi sebenarnya, lengkap dengan busur sudut dan label.</p></div>
+      <div class="card" style="background:var(--card2)"><h3>4 · Rumus &amp; Langkah</h3><p style="color:var(--muted);line-height:1.65;margin:0">Setiap hasil disertai rumus, substitusi angka, dan pemeriksaan kebenaran yang bisa diikuti siswa.</p></div>
+    </div>
+    <div class="formula">a / sin A &nbsp;=&nbsp; b / sin B &nbsp;=&nbsp; c / sin C</div>
+    <div class="formula">c² = a² + b² − 2ab cos C &nbsp;&nbsp;·&nbsp;&nbsp; Luas = ½ab sin C</div>
+  </div>
+  <div class="card" style="margin-top:18px;text-align:center">
+    <h3><span class="ic">◆</span> KREDIT</h3>
+    <p style="color:#cbd5e1;line-height:1.8;margin:0">Laboratorium Trigonometri — <b>Game Created by Pak Khai - 2026</b><br>Hitung. Visualisasikan. Pahami.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="slogan">Hitung. Visualisasikan. Pahami.</div>
+  <div>Game Created by Pak Khai - 2026 · Laboratorium Trigonometri</div>
+  <div>©2026 Zainal Abidin, S.Pd. — Guru SMAN Unggul Pidie Jaya</div>
+</footer>
+
+<!-- MODAL PROFIL -->
+<div class="modal" id="profileModal" role="dialog" aria-label="Profil Pengembang">
+  <div class="modal-box">
+    <img class="dev-photo" src="https://lh3.googleusercontent.com/d/1evnjmMrNf0-B8VAlVrOg3DHlov92WRPM" alt="Foto Zainal Abidin, S.Pd.">
+    <div><img class="dev-logo" src="https://lh3.googleusercontent.com/d/1xJc-LiTJQa32kQOWw4tiNwWmhJ8VsyWr" alt="Logo SMA Negeri Unggul Pidie Jaya"></div>
+    <div class="dev-name">Zainal Abidin, S.Pd.</div>
+    <div class="dev-role">Guru · SMA Negeri Unggul Pidie Jaya</div>
+    <p>Pengembang media pembelajaran interaktif dan aplikasi edukasi digital untuk guru dan siswa, Kabupaten Pidie Jaya, Aceh.</p>
+    <div class="modal-actions">
+      <button class="btn" id="btnProfileDownload" type="button">🔒 Unduh HTML</button>
+      <button class="btn primary" data-close="profileModal" type="button">Tutup</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted2);margin-bottom:0">©2026 Zainal Abidin, S.Pd. — Guru SMAN Unggul Pidie Jaya</p>
+  </div>
+</div>
+
+<!-- MODAL PIN -->
+<div class="modal" id="pinModal" role="dialog" aria-label="PIN Unduh HTML">
+  <div class="modal-box">
+    <div style="font-size:42px">🔒</div>
+    <h3>Unduh HTML Aplikasi</h3>
+    <p>Masukkan PIN untuk mengunduh file HTML tunggal aplikasi ini (siap dibuka offline / diunggah ke GitHub Pages).</p>
+    <input type="password" id="pinInput" placeholder="PIN" autocomplete="off" aria-label="PIN unduh">
+    <div class="pin-err" id="pinErr">PIN salah. Unduhan dibatalkan — coba lagi.</div>
+    <div class="modal-actions">
+      <button class="btn" data-close="pinModal" type="button">Batal</button>
+      <button class="btn primary" id="btnPinOk" type="button">Unduh</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var DOWNLOAD_PIN = "2026za";
+var $ = function(id){ return document.getElementById(id); };
+var D2R = Math.PI/180, R2D = 180/Math.PI;
+function fmt(n,d){ if(!isFinite(n)) return "—"; return n.toFixed(d===undefined?2:d).replace(".",","); }
+function clamp(v,lo,hi){ return Math.min(hi,Math.max(lo,v)); }
+
+/* ================= STATE ================= */
+var MODES = {
+  asa:{label:"Dua Sudut + Satu Sisi", vars:["A","B","a"], desc:"A, B, dan sisi a diketahui → Aturan Sinus"},
+  sas:{label:"Dua Sisi + Sudut Apit", vars:["a","b","C"], desc:"a, b, dan sudut apit C → Aturan Cosinus"},
+  sss:{label:"Tiga Sisi", vars:["a","b","c"], desc:"a, b, c diketahui → Aturan Cosinus (arccos)"},
+  ssa:{label:"Dua Sisi + Sudut Bukan Apit", vars:["a","b","A"], desc:"a, b, A — kasus ambigu, bisa dua segitiga"}
+};
+var VARMETA = {
+  A:{label:"Sudut A",unit:"°",min:10,max:165,angle:true},
+  B:{label:"Sudut B",unit:"°",min:10,max:165,angle:true},
+  C:{label:"Sudut C (apit a–b)",unit:"°",min:10,max:165,angle:true},
+  a:{label:"Sisi a (hadapan A)",unit:"cm",min:2,max:25},
+  b:{label:"Sisi b (hadapan B)",unit:"cm",min:2,max:25},
+  c:{label:"Sisi c (hadapan C)",unit:"cm",min:2,max:25}
+};
+var state = { mode:"asa", vals:{A:45,B:60,C:60,a:10,b:10,c:12}, sol:0, preset:-1 };
+
+var PRESETS = [
+  {label:"1 · Sinus Dasar", mode:"asa", vals:{A:45,B:60,a:10}},
+  {label:"2 · Sudut Apit", mode:"sas", vals:{a:8,b:10,C:60}},
+  {label:"3 · Tiga Sisi", mode:"sss", vals:{a:7,b:9,c:12}},
+  {label:"4 · Bukan Apit", mode:"ssa", vals:{a:12,b:9,A:50}},
+  {label:"5 · Dua Segitiga ⚠", mode:"ssa", vals:{a:8,b:11,A:35}}
+];
+
+/* ================= SOLVER ================= */
+function finish(A,B,C,a,b,c){
+  var s=(a+b+c)/2, area=Math.sqrt(Math.max(0,s*(s-a)*(s-b)*(s-c)));
+  return {A:A,B:B,C:C,a:a,b:b,c:c,perim:a+b+c,area:area};
+}
+function solve(){
+  var m=state.mode, v=state.vals;
+  var out={valid:false,solutions:[],method:"",formula:"",why:"",steps:[],warning:"",known:"",asked:""};
+  function step(t,f,sub,res){ out.steps.push({title:t,formula:f,sub:sub,result:res}); }
+  if(m==="asa"){
+    var A=v.A,B=v.B,a=v.a;
+    out.method="Aturan Sinus"; out.formula="a / sin A = b / sin B = c / sin C";
+    out.why="Dua sudut dan satu sisi diketahui, sehingga sudut ketiga diperoleh dari jumlah sudut segitiga, lalu sisi lain sebanding dengan sinus sudut hadapannya.";
+    out.known="A = "+fmt(A)+"°, B = "+fmt(B)+"°, a = "+fmt(a)+" cm.";
+    out.asked="Sudut C, sisi b, sisi c, keliling, dan luas segitiga.";
+    if(A<=0||B<=0||a<=0){ out.warning="Semua nilai harus positif."; return out; }
+    if(A+B>=180){ out.warning="A + B = "+fmt(A+B)+"° ≥ 180°. Jumlah sudut segitiga harus tepat 180°, jadi segitiga tidak mungkin terbentuk. Kecilkan salah satu sudut."; 
+      step("Periksa jumlah sudut","C = 180° − A − B","C = 180° − "+fmt(A)+"° − "+fmt(B)+"°","C = "+fmt(180-A-B)+"° (tidak positif → tidak valid)"); return out; }
+    var C=180-A-B, k=a/Math.sin(A*D2R), b=k*Math.sin(B*D2R), c=k*Math.sin(C*D2R);
+    step("Cari sudut ketiga C","C = 180° − A − B","C = 180° − "+fmt(A)+"° − "+fmt(B)+"°","C = "+fmt(C)+"°");
+    step("Tentukan rasio Aturan Sinus","k = a / sin A","k = "+fmt(a)+" / sin "+fmt(A)+"° = "+fmt(a)+" / "+fmt(Math.sin(A*D2R),4),"k = "+fmt(k));
+    step("Cari sisi b","b = k × sin B","b = "+fmt(k)+" × sin "+fmt(B)+"°","b = "+fmt(b)+" cm");
+    step("Cari sisi c","c = k × sin C","c = "+fmt(k)+" × sin "+fmt(C)+"°","c = "+fmt(c)+" cm");
+    var s1=finish(A,B,C,a,b,c);
+    step("Keliling dan luas","K = a+b+c · L = ½ab sin C","K = "+fmt(a)+"+"+fmt(b)+"+"+fmt(c)+" · L = ½×"+fmt(a)+"×"+fmt(b)+"×sin "+fmt(C)+"°","K = "+fmt(s1.perim)+" cm · L = "+fmt(s1.area)+" cm²");
+    out.valid=true; out.solutions=[s1]; return out;
+  }
+  if(m==="sas"){
+    var a2=v.a,b2=v.b,C2=v.C;
+    out.method="Aturan Cosinus → Aturan Sinus"; out.formula="c² = a² + b² − 2ab cos C";
+    out.why="Sudut C diapit sisi a dan b, jadi sisi hadapannya (c) dicari dengan Aturan Cosinus. Setelah ketiga sisi diketahui, sudut lain dicari dengan arccos agar tidak ambigu.";
+    out.known="a = "+fmt(a2)+" cm, b = "+fmt(b2)+" cm, sudut apit C = "+fmt(C2)+"°.";
+    out.asked="Sisi c, sudut A, sudut B, keliling, dan luas segitiga.";
+    if(a2<=0||b2<=0||C2<=0||C2>=180){ out.warning="Sisi harus positif dan sudut apit harus di antara 0° dan 180°."; return out; }
+    var c2=Math.sqrt(a2*a2+b2*b2-2*a2*b2*Math.cos(C2*D2R));
+    var A2=Math.acos(clamp((b2*b2+c2*c2-a2*a2)/(2*b2*c2),-1,1))*R2D;
+    var B2=180-A2-C2;
+    step("Cari sisi c dengan Aturan Cosinus","c² = a² + b² − 2ab cos C","c² = "+fmt(a2)+"² + "+fmt(b2)+"² − 2×"+fmt(a2)+"×"+fmt(b2)+"×cos "+fmt(C2)+"° = "+fmt(c2*c2),"c = √"+fmt(c2*c2)+" = "+fmt(c2)+" cm");
+    step("Cari sudut A dengan arccos","cos A = (b² + c² − a²) / (2bc)","cos A = ("+fmt(b2)+"² + "+fmt(c2)+"² − "+fmt(a2)+"²) / (2×"+fmt(b2)+"×"+fmt(c2)+") = "+fmt(Math.cos(A2*D2R),4),"A = arccos("+fmt(Math.cos(A2*D2R),4)+") = "+fmt(A2)+"°");
+    step("Cari sudut B","B = 180° − A − C","B = 180° − "+fmt(A2)+"° − "+fmt(C2)+"°","B = "+fmt(B2)+"°");
+    var s2=finish(A2,B2,C2,a2,b2,c2);
+    step("Keliling dan luas","K = a+b+c · L = ½ab sin C","K = "+fmt(a2)+"+"+fmt(b2)+"+"+fmt(c2)+" · L = ½×"+fmt(a2)+"×"+fmt(b2)+"×sin "+fmt(C2)+"°","K = "+fmt(s2.perim)+" cm · L = "+fmt(s2.area)+" cm²");
+    out.valid=true; out.solutions=[s2]; return out;
+  }
+  if(m==="sss"){
+    var a3=v.a,b3=v.b,c3=v.c;
+    out.method="Aturan Cosinus (arccos)"; out.formula="cos A = (b² + c² − a²) / (2bc)";
+    out.why="Ketiga sisi diketahui tetapi tidak ada sudut, sehingga Aturan Sinus belum bisa dipakai. Setiap sudut dicari dengan bentuk arccos dari Aturan Cosinus.";
+    out.known="a = "+fmt(a3)+" cm, b = "+fmt(b3)+" cm, c = "+fmt(c3)+" cm.";
+    out.asked="Sudut A, B, C, keliling, dan luas segitiga.";
+    if(a3<=0||b3<=0||c3<=0){ out.warning="Semua sisi harus positif."; return out; }
+    if(a3+b3<=c3||a3+c3<=b3||b3+c3<=a3){
+      var big=Math.max(a3,b3,c3), rest=a3+b3+c3-big;
+      out.warning="Ketaksamaan segitiga dilanggar: dua sisi terpendek berjumlah "+fmt(rest)+" cm, tidak melebihi sisi terpanjang "+fmt(big)+" cm. Dua sisi pendek itu tidak akan pernah bertemu, jadi segitiga tidak terbentuk.";
+      step("Periksa ketaksamaan segitiga","sisi₁ + sisi₂ > sisi₃ (untuk semua pasangan)",fmt(rest)+" cm ≤ "+fmt(big)+" cm","Tidak valid — segitiga tidak terbentuk");
+      return out;
+    }
+    var A3=Math.acos(clamp((b3*b3+c3*c3-a3*a3)/(2*b3*c3),-1,1))*R2D;
+    var B3=Math.acos(clamp((a3*a3+c3*c3-b3*b3)/(2*a3*c3),-1,1))*R2D;
+    var C3=180-A3-B3;
+    step("Cari sudut A","cos A = (b² + c² − a²) / (2bc)","cos A = ("+fmt(b3)+"² + "+fmt(c3)+"² − "+fmt(a3)+"²) / (2×"+fmt(b3)+"×"+fmt(c3)+") = "+fmt(Math.cos(A3*D2R),4),"A = "+fmt(A3)+"°");
+    step("Cari sudut B","cos B = (a² + c² − b²) / (2ac)","cos B = ("+fmt(a3)+"² + "+fmt(c3)+"² − "+fmt(b3)+"²) / (2×"+fmt(a3)+"×"+fmt(c3)+") = "+fmt(Math.cos(B3*D2R),4),"B = "+fmt(B3)+"°");
+    step("Cari sudut C","C = 180° − A − B","C = 180° − "+fmt(A3)+"° − "+fmt(B3)+"°","C = "+fmt(C3)+"°");
+    var s3=finish(A3,B3,C3,a3,b3,c3), sp=(a3+b3+c3)/2;
+    step("Keliling dan luas (Heron)","K = a+b+c · L = √(s(s−a)(s−b)(s−c)), s = K/2","s = "+fmt(sp)+" · L = √("+fmt(sp)+"×"+fmt(sp-a3)+"×"+fmt(sp-b3)+"×"+fmt(sp-c3)+")","K = "+fmt(s3.perim)+" cm · L = "+fmt(s3.area)+" cm²");
+    out.valid=true; out.solutions=[s3]; return out;
+  }
+  /* ssa ambigu */
+  var a4=v.a,b4=v.b,A4=v.A;
+  out.method="Aturan Sinus — Kasus Ambigu (SSA)"; out.formula="sin B = b sin A / a";
+  out.why="Sudut A tidak diapit kedua sisi yang diketahui, sehingga sisi a dapat 'berayun' dan menyentuh alas di dua tempat berbeda. Karena itu mungkin ada nol, satu, atau dua segitiga.";
+  out.known="a = "+fmt(a4)+" cm, b = "+fmt(b4)+" cm, A = "+fmt(A4)+"° (A bukan sudut apit).";
+  out.asked="Kemungkinan sudut B, sudut C, sisi c, keliling, dan luas — termasuk bila ada dua segitiga.";
+  if(a4<=0||b4<=0||A4<=0||A4>=180){ out.warning="Sisi harus positif dan sudut A di antara 0° dan 180°."; return out; }
+  var sinB=b4*Math.sin(A4*D2R)/a4;
+  step("Hitung sin B dari Aturan Sinus","sin B = b sin A / a","sin B = "+fmt(b4)+" × sin "+fmt(A4)+"° / "+fmt(a4)+" = "+fmt(sinB,4), sinB>1?"sin B > 1 → tidak ada segitiga":"sin B = "+fmt(sinB,4));
+  if(sinB>1){
+    out.warning="sin B = "+fmt(sinB,4)+" > 1, padahal nilai sinus tidak pernah melebihi 1. Sisi a terlalu pendek untuk menjangkau alas — tidak ada segitiga yang terbentuk.";
+    return out;
+  }
+  var B1=Math.asin(clamp(sinB,-1,1))*R2D, B2v=180-B1, sols=[];
+  step("Dua calon sudut B","B₁ = arcsin(sin B) · B₂ = 180° − B₁","B₁ = arcsin("+fmt(sinB,4)+") = "+fmt(B1)+"° · B₂ = 180° − "+fmt(B1)+"° = "+fmt(B2v)+"°","Periksa A + B < 180° untuk tiap calon");
+  [B1,B2v].forEach(function(Bx,i){
+    if(A4+Bx<180-1e-9){
+      var Cx=180-A4-Bx, cx=a4*Math.sin(Cx*D2R)/Math.sin(A4*D2R), sx=finish(A4,Bx,Cx,a4,b4,cx);
+      sols.push(sx);
+      step("Segitiga "+(sols.length)+" (dari B"+(i===0?"₁":"₂")+")","C = 180° − A − B · c = a sin C / sin A","C = 180° − "+fmt(A4)+"° − "+fmt(Bx)+"° = "+fmt(Cx)+"° · c = "+fmt(a4)+" × sin "+fmt(Cx)+"° / sin "+fmt(A4)+"°","B = "+fmt(Bx)+"° · C = "+fmt(Cx)+"° · c = "+fmt(cx)+" cm · K = "+fmt(sx.perim)+" cm · L = "+fmt(sx.area)+" cm²");
+    } else {
+      step("Calon B"+(i===0?"₁":"₂")+" ditolak","Syarat: A + B < 180°",fmt(A4)+"° + "+fmt(Bx)+"° = "+fmt(A4+Bx)+"° ≥ 180°","Calon ini tidak membentuk segitiga");
+    }
+  });
+  if(!sols.length){ out.warning="Kedua calon sudut B membuat A + B ≥ 180°, jadi tidak ada segitiga yang terbentuk."; return out; }
+  out.valid=true; out.solutions=sols; return out;
+}
+
+/* ================= RENDER KALKULATOR ================= */
+function buildPresets(){
+  var html="";
+  PRESETS.forEach(function(p,i){ html+='<button type="button" data-preset="'+i+'" class="'+(state.preset===i?"on":"")+'">'+p.label+"</button>"; });
+  html+='<button type="button" class="exp" id="presetExp">🧪 EKSPERIMEN</button>';
+  $("presets").innerHTML=html;
+  Array.prototype.forEach.call($("presets").querySelectorAll("[data-preset]"),function(btn){
+    btn.addEventListener("click",function(){ applyPreset(+btn.getAttribute("data-preset")); });
+  });
+  $("presetExp").addEventListener("click",function(){ switchTab("simulasi"); });
+}
+function applyPreset(i){
+  var p=PRESETS[i]; state.preset=i; state.mode=p.mode; state.sol=0;
+  Object.keys(p.vals).forEach(function(k){ state.vals[k]=p.vals[k]; });
+  buildPresets(); buildModes(); buildFields(); render();
+}
+function buildModes(){
+  var html="";
+  Object.keys(MODES).forEach(function(key){
+    var md=MODES[key];
+    html+='<label class="mode"><input type="radio" name="mode" value="'+key+'"'+(state.mode===key?" checked":"")+'><span><b>'+md.label+'</b><span>'+md.desc+"</span></span></label>";
+  });
+  $("modes").innerHTML=html;
+  Array.prototype.forEach.call($("modes").querySelectorAll("input[name=mode]"),function(r){
+    r.addEventListener("change",function(){ state.mode=r.value; state.sol=0; state.preset=-1; buildPresets(); buildFields(); render(); });
+  });
+}
+function buildFields(){
+  var html="";
+  MODES[state.mode].vars.forEach(function(k){
+    var meta=VARMETA[k];
+    html+='<div class="field"><div class="row"><label for="num-'+k+'"><span class="sym">'+k+'</span> — '+meta.label+' <span class="unit">('+meta.unit+')</span></label>'+
+      '<input type="number" id="num-'+k+'" step="0.1" value="'+state.vals[k]+'" aria-label="'+meta.label+'"></div>'+
+      '<input type="range" id="rng-'+k+'" min="'+meta.min+'" max="'+meta.max+'" step="1" value="'+clamp(state.vals[k],meta.min,meta.max)+'" aria-label="Geser '+meta.label+'">'+
+      '<div class="scale"><span>'+meta.min+meta.unit+'</span><span>'+meta.max+meta.unit+"</span></div></div>";
+  });
+  $("fields").innerHTML=html;
+  MODES[state.mode].vars.forEach(function(k){
+    var num=$("num-"+k), rng=$("rng-"+k), meta=VARMETA[k];
+    num.addEventListener("input",function(){
+      var val=parseFloat(String(num.value).replace(",","."));
+      if(isNaN(val)) return;
+      state.vals[k]=val; state.sol=0; state.preset=-1; buildPresets();
+      rng.value=clamp(val,meta.min,meta.max); render();
+    });
+    rng.addEventListener("input",function(){
+      state.vals[k]=parseFloat(rng.value); state.sol=0; state.preset=-1; buildPresets();
+      num.value=rng.value; render();
+    });
+  });
+}
+function knownSet(){ var s={}; MODES[state.mode].vars.forEach(function(k){ s[k]=true; }); return s; }
+
+function triPoints(s){
+  /* B di (0,0), C di (a,0), A dari sisi b,c */
+  var x=(s.c*s.c - s.b*s.b + s.a*s.a)/(2*s.a);
+  var y=Math.sqrt(Math.max(0,s.c*s.c-x*x));
+  return {A:{x:x,y:y},B:{x:0,y:0},C:{x:s.a,y:0}};
+}
+function drawTriangle(res){
+  var svg=$("triSvg"), W=640,H=420,pad=64;
+  if(!res.valid||!res.solutions.length){
+    svg.innerHTML='<text x="320" y="196" text-anchor="middle" fill="#fb7185" font-size="21" font-weight="800">✕ Segitiga tidak terbentuk</text>'+
+      '<text x="320" y="228" text-anchor="middle" fill="#94a3b8" font-size="15">Ubah nilai pada slider sampai datanya valid.</text>'+
+      '<polygon points="320,86 470,320 170,320" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="8 8" opacity=".45"/>';
+    return;
+  }
+  var sol=res.solutions[state.sol], other=res.solutions.length>1?res.solutions[1-state.sol]:null;
+  var pts=triPoints(sol), all=[pts.A,pts.B,pts.C], opts=null;
+  if(other){ opts=triPoints(other); all=all.concat([opts.A,opts.B,opts.C]); }
+  var minX=Math.min.apply(null,all.map(function(p){return p.x;})), maxX=Math.max.apply(null,all.map(function(p){return p.x;}));
+  var maxY=Math.max.apply(null,all.map(function(p){return p.y;}));
+  var scale=Math.min((W-2*pad)/Math.max(1,maxX-minX),(H-2*pad)/Math.max(1,maxY));
+  function P(p){ return {x:pad+(p.x-minX)*scale + ((W-2*pad)-(maxX-minX)*scale)/2, y:H-pad-p.y*scale}; }
+  var A=P(pts.A),B=P(pts.B),C=P(pts.C), known=knownSet();
+  function col(k){ return known[k]?"#22d3ee":"#c084fc"; }
+  function line(p,q,k,dash,op){
+    return '<line x1="'+p.x.toFixed(1)+'" y1="'+p.y.toFixed(1)+'" x2="'+q.x.toFixed(1)+'" y2="'+q.y.toFixed(1)+'" stroke="'+(dash?"#fbbf24":col(k))+'" stroke-width="'+(dash?2.5:4)+'" stroke-linecap="round"'+(dash?' stroke-dasharray="9 7"':"")+' opacity="'+(op||1)+'"/>';
+  }
+  function arc(v,p,q,label,val){
+    var r=40, a1=Math.atan2(p.y-v.y,p.x-v.x), a2=Math.atan2(q.y-v.y,q.x-v.x);
+    var d=a2-a1; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI;
+    var x1=v.x+r*Math.cos(a1),y1=v.y+r*Math.sin(a1),x2=v.x+r*Math.cos(a2),y2=v.y+r*Math.sin(a2);
+    var mid=a1+d/2, lx=v.x+(r+24)*Math.cos(mid), ly=v.y+(r+24)*Math.sin(mid);
+    return '<path d="M '+x1.toFixed(1)+" "+y1.toFixed(1)+" A "+r+" "+r+" 0 0 "+(d>0?1:0)+" "+x2.toFixed(1)+" "+y2.toFixed(1)+'" fill="none" stroke="'+col(label)+'" stroke-width="2.5"/>'+
+      '<text x="'+lx.toFixed(1)+'" y="'+(ly+5).toFixed(1)+'" text-anchor="middle" fill="'+col(label)+'" font-size="15" font-weight="700" font-family="ui-monospace,monospace">'+fmt(val,1)+"°</text>";
+  }
+  function sideLabel(p,q,k,val){
+    var mx=(p.x+q.x)/2,my=(p.y+q.y)/2, cx=(A.x+B.x+C.x)/3, cy=(A.y+B.y+C.y)/3;
+    var dx=mx-cx,dy=my-cy,len=Math.sqrt(dx*dx+dy*dy)||1;
+    return '<text x="'+(mx+dx/len*22).toFixed(1)+'" y="'+(my+dy/len*22+5).toFixed(1)+'" text-anchor="middle" fill="'+col(k)+'" font-size="16" font-weight="800" font-family="ui-monospace,monospace">'+k+" = "+fmt(val,1)+" cm</text>";
+  }
+  function vertex(p,name,dx,dy){
+    return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="7" fill="#040914" stroke="#e2e8f0" stroke-width="3"/>'+
+      '<text x="'+(p.x+dx)+'" y="'+(p.y+dy)+'" text-anchor="middle" fill="#fff" font-size="24" font-weight="900">'+name+"</text>";
+  }
+  var h='<polygon points="'+A.x+","+A.y+" "+B.x+","+B.y+" "+C.x+","+C.y+'" fill="rgba(34,211,238,.09)"/>';
+  if(other&&opts){
+    var oA=P(opts.A),oB=P(opts.B),oC=P(opts.C);
+    h+='<polygon points="'+oA.x+","+oA.y+" "+oB.x+","+oB.y+" "+oC.x+","+oC.y+'" fill="rgba(251,191,36,.05)"/>';
+    h+=line(oB,oC,"a",true,.85)+line(oC,oA,"b",true,.85)+line(oA,oB,"c",true,.85);
+    h+='<circle cx="'+oA.x.toFixed(1)+'" cy="'+oA.y.toFixed(1)+'" r="6" fill="none" stroke="#fbbf24" stroke-width="2.5"/>';
+    h+='<text x="'+oA.x.toFixed(1)+'" y="'+(oA.y-16).toFixed(1)+'" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="800">A′ kemungkinan lain</text>';
+  }
+  h+=line(B,C,"a")+line(C,A,"b")+line(A,B,"c");
+  h+=arc(A,B,C,"A",sol.A)+arc(B,A,C,"B",sol.B)+arc(C,A,B,"C",sol.C);
+  h+=sideLabel(B,C,"a",sol.a)+sideLabel(C,A,"b",sol.b)+sideLabel(A,B,"c",sol.c);
+  h+=vertex(A,"A",0,-20)+vertex(B,"B",-24,24)+vertex(C,"C",24,24);
+  svg.innerHTML=h;
+}
+
+function render(){
+  var res=solve();
+  if(state.sol>=res.solutions.length) state.sol=0;
+  var badge=$("badge"), warn=$("warnBox"), tog=$("solToggle");
+  if(!res.valid){ badge.className="badge bad"; badge.textContent="✕ Tidak Valid"; }
+  else if(res.solutions.length===2){ badge.className="badge two"; badge.textContent="⚠ Dua Segitiga Mungkin"; }
+  else { badge.className="badge ok"; badge.textContent="✓ Tepat Satu Segitiga"; }
+  warn.className="warn"+(res.warning?" show":""); warn.textContent=res.warning||"";
+  tog.className="sol-toggle"+(res.solutions.length===2?" show":"");
+  Array.prototype.forEach.call(tog.querySelectorAll("button"),function(b){
+    b.className=(+b.getAttribute("data-sol")===state.sol)?"on":"";
+  });
+  drawTriangle(res);
+  var known=knownSet(), sol=res.valid?res.solutions[state.sol]:null;
+  var cards=[
+    {k:"Sudut A",v:sol?fmt(sol.A)+"°":"—",key:"A"},{k:"Sudut B",v:sol?fmt(sol.B)+"°":"—",key:"B"},
+    {k:"Sudut C",v:sol?fmt(sol.C)+"°":"—",key:"C"},{k:"Sisi a",v:sol?fmt(sol.a)+" cm":"—",key:"a"},
+    {k:"Sisi b",v:sol?fmt(sol.b)+" cm":"—",key:"b"},{k:"Sisi c",v:sol?fmt(sol.c)+" cm":"—",key:"c"},
+    {k:"Keliling",v:sol?fmt(sol.perim)+" cm":"—",key:"K"},{k:"Luas",v:sol?fmt(sol.area)+" cm²":"—",key:"L",area:true}
+  ];
+  $("results").innerHTML=cards.map(function(c){
+    var isKnown=known[c.key];
+    return '<div class="res'+(c.area?" area":(isKnown?"":" calc"))+'"><div class="k">'+c.k+'</div><div class="v">'+c.v+'</div><div class="tag">'+(c.key==="K"||c.key==="L"?"dihitung":(isKnown?"diketahui":"dihitung"))+"</div></div>";
+  }).join("");
+  $("methodName").textContent=res.method;
+  $("methodFormula").textContent=res.formula;
+  $("methodWhy").textContent=res.why;
+  $("knownText").textContent=res.known;
+  $("askedText").textContent=res.asked;
+  $("whyText").textContent=res.why;
+  /* analisis perubahan: 4 butir dinamis */
+  var items=[];
+  if(sol){
+    var pairs=[["A",sol.A,sol.a],["B",sol.B,sol.b],["C",sol.C,sol.c]].sort(function(x,y){return y[1]-x[1];});
+    var kind=sol.A>90||sol.B>90||sol.C>90?"tumpul":(Math.abs(sol.A-90)<0.05||Math.abs(sol.B-90)<0.05||Math.abs(sol.C-90)<0.05?"siku-siku":"lancip");
+    var ratio=sol.a/Math.sin(sol.A*D2R);
+    items=[
+      "<b>Sudut terbesar adalah "+pairs[0][0]+" = "+fmt(pairs[0][1])+"°</b> dan sisi hadapannya ("+fmt(pairs[0][2])+" cm) juga yang terpanjang — sudut besar selalu berhadapan dengan sisi panjang.",
+      "<b>Jenis segitiga: "+kind+".</b> Jumlah sudut "+fmt(sol.A)+"° + "+fmt(sol.B)+"° + "+fmt(sol.C)+"° = 180,00°, sesuai sifat segitiga.",
+      "<b>Rasio Aturan Sinus konstan:</b> a/sin A = b/sin B = c/sin C = <span class='mono'>"+fmt(ratio)+"</span>. Geser slider — ketiga rasio tetap sama satu sama lain.",
+      res.solutions.length===2
+        ? "<b>Kasus ambigu:</b> Segitiga "+(state.sol+1)+" sedang ditampilkan (B = "+fmt(sol.B)+"°, c = "+fmt(sol.c)+" cm). Tekan tombol Lihat Segitiga "+(2-state.sol)+" untuk membandingkan dengan kemungkinan lainnya (garis putus-putus kuning)."
+        : "<b>Luas vs keliling:</b> luas "+fmt(sol.area)+" cm² dengan keliling "+fmt(sol.perim)+" cm. "+(state.mode==="sas"?"Coba geser sudut apit C mendekati 90° — luas membesar karena sin C mendekati 1, lalu mengecil lagi setelah melewati 90°.":state.mode==="asa"?"Coba geser sudut A atau B: sisi hadapannya ikut berubah sebanding dengan sinus sudut itu, sementara rasio a/sin A tetap menjadi kunci.":state.mode==="sss"?"Coba perpanjang satu sisi: sudut hadapannya membesar dan dua sudut lain menyesuaikan agar jumlahnya tetap 180°.":"Coba ubah sisi a perlahan dan perhatikan kapan jumlah kemungkinan segitiganya berubah.")
+    ];
+  } else {
+    items=[
+      "<b>Data belum membentuk segitiga.</b> Baca peringatan merah di bawah gambar, lalu ubah satu nilai pada slider.",
+      "<b>Ingat syarat sudut:</b> setiap sudut di antara 0° dan 180°, dan jumlah ketiganya tepat 180°.",
+      "<b>Ingat ketaksamaan segitiga:</b> jumlah dua sisi mana pun harus melebihi sisi ketiga.",
+      "<b>Pada kasus ambigu:</b> bila sin B &gt; 1, sisi a terlalu pendek sehingga tidak ada segitiga sama sekali."
+    ];
+  }
+  $("analysis").innerHTML=items.map(function(t){return "<li>"+t+"</li>";}).join("");
+  /* langkah */
+  $("steps").innerHTML=res.steps.map(function(s,i){
+    return '<div class="step"><span class="no">'+(i+1)+"</span><h4>"+s.title+'</h4><div class="formula">'+s.formula+'</div><div class="sub">'+s.sub+'</div><div class="out">'+s.result+"</div></div>";
+  }).join("");
+  var chk=$("checkBox");
+  if(sol){
+    chk.innerHTML="<b>✓ Pemeriksaan Kebenaran:</b> A + B + C = "+fmt(sol.A)+"° + "+fmt(sol.B)+"° + "+fmt(sol.C)+"° = <b>180,00°</b> · a/sin A = "+fmt(sol.a/Math.sin(sol.A*D2R))+", b/sin B = "+fmt(sol.b/Math.sin(sol.B*D2R))+", c/sin C = "+fmt(sol.c/Math.sin(sol.C*D2R))+" (ketiganya sama) · ketaksamaan segitiga terpenuhi. Hasil konsisten.";
+  } else {
+    chk.innerHTML="<b>Pemeriksaan Kebenaran:</b> data saat ini tidak lolos validasi, sehingga tidak ada hasil yang ditampilkan. Perbaiki nilai yang ditandai peringatan, lalu pemeriksaan akan muncul di sini.";
+  }
+  stopHighlight();
+}
+Array.prototype.forEach.call($("solToggle").querySelectorAll("button"),function(b){
+  b.addEventListener("click",function(){ state.sol=+b.getAttribute("data-sol"); render(); });
+});
+
+/* sorot tahap demi tahap */
+var hlTimer=null, hlIdx=-1;
+function stopHighlight(){
+  if(hlTimer){ clearInterval(hlTimer); hlTimer=null; }
+  hlIdx=-1;
+  Array.prototype.forEach.call(document.querySelectorAll(".step.hl"),function(el){ el.classList.remove("hl"); });
+  $("btnHighlight").textContent="✨ Sorot Tahap Demi Tahap";
+}
+$("btnHighlight").addEventListener("click",function(){
+  if(hlTimer){ stopHighlight(); return; }
+  var steps=document.querySelectorAll("#steps .step");
+  if(!steps.length) return;
+  $("btnHighlight").textContent="⏹ Hentikan Sorotan";
+  function tick(){
+    Array.prototype.forEach.call(steps,function(el){ el.classList.remove("hl"); });
+    hlIdx=(hlIdx+1)%steps.length;
+    steps[hlIdx].classList.add("hl");
+    steps[hlIdx].scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  tick(); hlTimer=setInterval(tick,2200);
+});
+
+/* ================= TAB ================= */
+function switchTab(name){
+  Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){
+    b.classList.toggle("active",b.getAttribute("data-tab")===name);
+  });
+  ["kalkulator","simulasi","materi","kuis","tentang"].forEach(function(t){
+    $("panel-"+t).classList.toggle("active",t===name);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){
+  b.addEventListener("click",function(){ switchTab(b.getAttribute("data-tab")); });
+});
+
+/* ================= SIMULASI ================= */
+var EXPERIMENTS=[
+  {title:"Eksperimen 1 · Pengaruh Sudut Apit",mode:"sas",vals:{a:8,b:10,C:60},
+   body:"Mulai dari a = 8 cm, b = 10 cm, C = 60°. Geser sudut apit C ke 90°, lalu ke 120°. Amati sisi c: mengapa c membesar saat sudut apit membesar? Perhatikan juga luasnya — kapan luas mencapai maksimum?",
+   go:"▶ Mulai: a=8, b=10, C=60°"},
+  {title:"Eksperimen 2 · Rasio Aturan Sinus Konstan",mode:"asa",vals:{A:45,B:60,a:10},
+   body:"Mulai dari A = 45°, B = 60°, a = 10 cm. Geser sudut A dan B bergantian. Buktikan bahwa a/sin A = b/sin B = c/sin C selalu bernilai sama pada segitiga yang sama (lihat Analisis Perubahan).",
+   go:"▶ Mulai: A=45°, B=60°, a=10"},
+  {title:"Eksperimen 3 · Dua Kemungkinan (Ambigu)",mode:"ssa",vals:{a:8,b:11,A:35},
+   body:"Mulai dari a = 8 cm, b = 11 cm, A = 35°. Ada dua segitiga yang memenuhi data ini! Bandingkan Segitiga 1 dan 2, lalu perkecil a perlahan — kapan kedua segitiga menyatu, dan kapan hilang sama sekali?",
+   go:"▶ Mulai: a=8, b=11, A=35°"}
+];
+$("expCards").innerHTML=EXPERIMENTS.map(function(e,i){
+  return '<div class="exp-card"><h3>🧪 '+e.title+"</h3><p>"+e.body+'</p><button class="btn" type="button" data-exp="'+i+'"><span class="go">'+e.go+"</span></button></div>";
+}).join("");
+Array.prototype.forEach.call($("expCards").querySelectorAll("[data-exp]"),function(btn){
+  btn.addEventListener("click",function(){
+    var e=EXPERIMENTS[+btn.getAttribute("data-exp")];
+    state.mode=e.mode; state.sol=0; state.preset=-1;
+    Object.keys(e.vals).forEach(function(k){ state.vals[k]=e.vals[k]; });
+    buildPresets(); buildModes(); buildFields(); render(); switchTab("kalkulator");
+  });
+});
+$("keyQuestions").innerHTML=[
+  "<b>1.</b> Mengapa Aturan Sinus tidak bisa dipakai bila yang diketahui hanya tiga sisi (SSS) atau dua sisi + sudut apit (SAS)?",
+  "<b>2.</b> Pada Eksperimen 1, saat sudut apit C melewati 90°, apa yang terjadi pada sisi c dan pada luas segitiga? Mengapa luas justru mengecil setelah 90°?",
+  "<b>3.</b> Pada kasus ambigu, bagaimana cara cepat menentukan ada 0, 1, atau 2 segitiga hanya dari nilai sin B dan perbandingan a dengan b?",
+  "<b>4.</b> Jika semua sisi segitiga diperbesar dua kali, apa yang terjadi pada sudut-sudutnya, kelilingnya, dan luasnya? Buktikan dengan slider."
+].map(function(t){return "<li>"+t+"</li>";}).join("");
+
+/* ================= MATERI ================= */
+var MATERI=[
+  {t:"1 · Pengantar Segitiga",s:"Konvensi a↔A, b↔B, c↔C dan jumlah sudut 180°.",
+   d:"<p>Pada segitiga ABC, sisi <b>a</b> adalah sisi di hadapan sudut A (yaitu BC), sisi <b>b</b> di hadapan sudut B (AC), dan sisi <b>c</b> di hadapan sudut C (AB). Tiga fakta dasar yang selalu berlaku:</p><div class='formula'>A + B + C = 180°</div><p>Sudut terbesar berhadapan dengan sisi terpanjang, dan sebaliknya. Jumlah dua sisi mana pun harus melebihi sisi ketiga (ketaksamaan segitiga) — bila tidak, segitiga tidak terbentuk. Satuan yang dipakai di laboratorium ini: sisi dalam cm, sudut dalam derajat.</p>"},
+  {t:"2 · Aturan Sinus",s:"a/sin A = b/sin B = c/sin C.",
+   d:"<div class='formula'>a / sin A = b / sin B = c / sin C</div><p>Aturan Sinus menyatakan perbandingan sisi dengan sinus sudut hadapannya selalu sama untuk ketiga pasangan. Dipakai bila diketahui <b>sepasang sisi–sudut hadapan</b> ditambah satu unsur lain: dua sudut + satu sisi, atau dua sisi + sudut bukan apit (kasus ambigu). Rasio bersama ini juga sama dengan diameter lingkaran luar segitiga (2R).</p>"},
+  {t:"3 · Aturan Cosinus",s:"c² = a² + b² − 2ab cos C, dan bentuk arccos-nya.",
+   d:"<div class='formula'>c² = a² + b² − 2ab cos C</div><p>Aturan Cosinus adalah generalisasi Teorema Pythagoras: bila C = 90°, cos C = 0 dan rumus menjadi c² = a² + b². Dipakai untuk <b>dua sisi + sudut apit</b> (mencari sisi ketiga) dan <b>tiga sisi</b> (mencari sudut lewat bentuk baliknya):</p><div class='formula'>cos C = (a² + b² − c²) / (2ab)</div><p>Bentuk arccos tidak ambigu karena cosinus monoton pada 0°–180°, berbeda dengan arcsin yang memberi dua calon sudut.</p>"},
+  {t:"4 · Memilih Metode",s:"Kenali pola data: ASA, SAS, SSS, atau SSA.",
+   d:"<p>Lihat pola data yang diketahui, lalu pilih:</p><ul><li><b>Dua sudut + satu sisi</b> → sudut ketiga dari 180°, lalu Aturan Sinus.</li><li><b>Dua sisi + sudut apit</b> → Aturan Cosinus untuk sisi ketiga.</li><li><b>Tiga sisi</b> → Aturan Cosinus (arccos) untuk tiap sudut.</li><li><b>Dua sisi + sudut bukan apit</b> → Aturan Sinus, tetapi waspadai kasus ambigu (0, 1, atau 2 segitiga).</li></ul><p>Kunci pembedanya: apakah sudut yang diketahui <b>diapit</b> oleh dua sisi yang diketahui?</p>"},
+  {t:"5 · Kasus Ambigu (SSA)",s:"sin B = b sin A / a dapat memberi dua segitiga.",
+   d:"<div class='formula'>sin B = b sin A / a → B₁ = arcsin(sin B), B₂ = 180° − B₁</div><p>Karena sin θ = sin(180° − θ), sudut B punya dua calon. Tiap calon diperiksa dengan syarat A + B &lt; 180°:</p><ul><li>sin B &gt; 1 → <b>tidak ada</b> segitiga (sisi a terlalu pendek).</li><li>Hanya satu calon lolos → <b>satu</b> segitiga.</li><li>Kedua calon lolos → <b>dua</b> segitiga berbeda memenuhi data yang sama.</li></ul><p>Coba Preset 5 (a = 8, b = 11, A = 35°) dan bandingkan kedua segitiganya.</p>"},
+  {t:"6 · Luas Segitiga",s:"L = ½ab sin C, atau rumus Heron untuk tiga sisi.",
+   d:"<div class='formula'>L = ½ ab sin C = ½ bc sin A = ½ ca sin B</div><p>Bila dua sisi dan sudut apitnya diketahui, luas langsung diperoleh tanpa mencari tinggi. Luas maksimum terjadi saat sudut apit 90° (sin 90° = 1). Bila hanya tiga sisi yang diketahui, gunakan rumus Heron dengan s = setengah keliling:</p><div class='formula'>L = √( s (s−a) (s−b) (s−c) )</div>"},
+  {t:"7 · Klasifikasi Segitiga",s:"Lancip, siku-siku, tumpul; sama sisi, sama kaki, sembarang.",
+   d:"<p>Berdasarkan sudut terbesar: <b>lancip</b> (semua sudut &lt; 90°), <b>siku-siku</b> (satu sudut = 90°), <b>tumpul</b> (satu sudut &gt; 90°). Berdasarkan sisi: <b>sama sisi</b> (ketiga sisi dan sudut sama, tiap sudut 60°), <b>sama kaki</b> (dua sisi dan dua sudut alas sama), <b>sembarang</b> (semua berbeda). Uji cepat tanpa menghitung sudut: bandingkan c² dengan a² + b² untuk sisi terpanjang c — sama berarti siku-siku, lebih kecil lancip, lebih besar tumpul.</p>"},
+  {t:"8 · Tips & Kesalahan Umum",s:"Pasangan hadapan, mode derajat, dan pemeriksaan akhir.",
+   d:"<ul><li><b>Pasangan hadapan harus tepat:</b> a dengan A, b dengan B, c dengan C — jangan tertukar.</li><li><b>Kalkulator dalam mode derajat (DEG)</b>, bukan radian.</li><li><b>Sudut apit vs bukan apit</b> menentukan metode; periksa posisi sudut terhadap dua sisi yang diketahui.</li><li><b>Kasus ambigu:</b> jangan berhenti pada arcsin pertama — selalu periksa calon kedua 180° − B₁.</li><li><b>Periksa kewajaran:</b> jumlah sudut 180°, sisi terpanjang berhadapan dengan sudut terbesar, dan ketaksamaan segitiga terpenuhi.</li></ul>"}
+];
+$("matCards").innerHTML=MATERI.map(function(m,i){
+  return '<button type="button" class="mat-card'+(i===0?" on":"")+'" data-mat="'+i+'"><h3>'+m.t+"</h3><p>"+m.s+"</p></button>";
+}).join("");
+function showMateri(i){
+  Array.prototype.forEach.call($("matCards").querySelectorAll("[data-mat]"),function(b){
+    b.classList.toggle("on",+b.getAttribute("data-mat")===i);
+  });
+  $("matDetail").innerHTML="<h3>"+MATERI[i].t+"</h3>"+MATERI[i].d;
+}
+Array.prototype.forEach.call($("matCards").querySelectorAll("[data-mat]"),function(b){
+  b.addEventListener("click",function(){ showMateri(+b.getAttribute("data-mat")); });
+});
+showMateri(0);
+
+/* ================= KUIS ================= */
+var QUIZ=[
+  {name:"Level 1 · Dasar",qs:[
+    {q:"Sebuah segitiga diketahui dua sudut dan satu sisinya. Metode yang tepat untuk mencari sisi lainnya adalah…",
+     opts:["Aturan Sinus","Aturan Cosinus","Teorema Pythagoras","Rumus Heron"],ans:0,
+     why:"Ada pasangan sisi–sudut hadapan yang lengkap, jadi <b>Aturan Sinus</b> a/sin A = b/sin B = c/sin C langsung bisa dipakai setelah sudut ketiga dicari dari 180°."},
+    {q:"Pada segitiga ABC, A = 50° dan B = 65°. Besar sudut C adalah…",
+     opts:["55°","60°","65°","75°"],ans:2,
+     why:"C = 180° − A − B = 180° − 50° − 65° = <b>65°</b>."},
+    {q:"Diketahui dua sisi dan sudut yang diapit kedua sisi itu. Sisi ketiga dicari dengan…",
+     opts:["Aturan Sinus","Aturan Cosinus","Perbandingan senilai","Rumus luas ½ab sin C"],ans:1,
+     why:"Sudut apit adalah pola SAS: <b>Aturan Cosinus</b> c² = a² + b² − 2ab cos C. Aturan Sinus belum bisa dipakai karena belum ada pasangan sisi–sudut hadapan yang lengkap."}
+  ]},
+  {name:"Level 2 · Terapan",qs:[
+    {q:"Segitiga dengan a = 7 cm, b = 9 cm, dan sudut apit C = 60°. Panjang sisi c adalah…",
+     opts:["7,21 cm","8,19 cm","9,17 cm","11,36 cm"],ans:1,
+     why:"c² = a² + b² − 2ab cos C = 49 + 81 − 2·7·9·cos 60° = 130 − 63 = 67, sehingga c = √67 ≈ <b>8,19 cm</b>."},
+    {q:"Segitiga dengan A = 40°, B = 70°, dan a = 12 cm. Panjang sisi b adalah…",
+     opts:["10,34 cm","14,09 cm","17,54 cm","20,51 cm"],ans:2,
+     why:"Aturan Sinus: b = a × sin B / sin A = 12 × sin 70° / sin 40° ≈ 12 × 0,9397 / 0,6428 ≈ <b>17,54 cm</b>."},
+    {q:"Besar setiap sudut pada segitiga sama sisi adalah…",
+     opts:["45°","60°","90°","120°"],ans:1,
+     why:"Ketiga sudut sama besar dan berjumlah 180°, jadi tiap sudut = 180° / 3 = <b>60°</b>."}
+  ]},
+  {name:"Level 3 · Penalaran",qs:[
+    {q:"Tiga batang berukuran 4 cm, 5 cm, dan 10 cm. Ketiganya…",
+     opts:["Membentuk segitiga lancip","Membentuk segitiga tumpul","Membentuk segitiga siku-siku","Tidak dapat membentuk segitiga"],ans:3,
+     why:"4 + 5 = 9 &lt; 10, melanggar <b>ketaksamaan segitiga</b>. Dua batang pendek tidak akan pernah bertemu, jadi <b>tidak dapat membentuk segitiga</b>."},
+    {q:"Segitiga dengan a = 8 cm, b = 11 cm, dan A = 35° (sudut bukan apit). Banyak segitiga yang memenuhi data ini adalah…",
+     opts:["Tidak ada","Tepat satu","Dua segitiga","Tak berhingga"],ans:2,
+     why:"sin B = b sin A / a = 11 × sin 35° / 8 ≈ 0,7886, sehingga B₁ ≈ 52,05° dan B₂ ≈ 127,95°. Keduanya memenuhi A + B &lt; 180°, jadi ada <b>dua segitiga</b> (kasus ambigu)."},
+    {q:"Segitiga dengan a = 5 cm, b = 12 cm, dan A = 30° menghasilkan sin B = 1,2. Kesimpulannya…",
+     opts:["B = 90°","Ada dua segitiga","Tidak ada segitiga yang terbentuk","B harus dihitung dengan Aturan Cosinus"],ans:2,
+     why:"Nilai sinus tidak pernah melebihi 1. sin B = 1,2 berarti sisi a terlalu pendek untuk menjangkau alas, jadi <b>tidak ada segitiga yang terbentuk</b>."}
+  ]}
+];
+var quiz={level:0,idx:0,score:0,answered:false,done:false};
+function buildQuizLevels(){
+  $("quizLevels").innerHTML=QUIZ.map(function(l,i){
+    return '<button type="button" data-level="'+i+'" class="'+(quiz.level===i?"on":"")+'">'+l.name+"</button>";
+  }).join("");
+  Array.prototype.forEach.call($("quizLevels").querySelectorAll("[data-level]"),function(b){
+    b.addEventListener("click",function(){ startQuiz(+b.getAttribute("data-level")); });
+  });
+}
+function startQuiz(level){
+  quiz={level:level,idx:0,score:0,answered:false,done:false};
+  buildQuizLevels(); renderQuiz();
+}
+function renderQuiz(){
+  var L=QUIZ[quiz.level], card=$("quizCard");
+  if(quiz.done){
+    var msg=quiz.score===3?"Sempurna! Kamu siap ke level berikutnya. 🎉":(quiz.score===2?"Bagus! Sedikit lagi sempurna — ulangi untuk memantapkan.":"Terus berlatih — baca lagi kartu Materi, lalu coba lagi.");
+    card.innerHTML='<div class="quiz-meta"><span>'+L.name+'</span><span>Selesai</span></div>'+
+      '<div class="progress"><i style="width:100%"></i></div>'+
+      '<p style="text-align:center;color:var(--muted);margin:0">Skor akhir</p><div class="score-big">'+quiz.score+" / 3</div>"+
+      '<p style="text-align:center;color:#cbd5e1;line-height:1.7">'+msg+"</p>"+
+      '<div class="quiz-actions" style="justify-content:center"><button class="btn primary" type="button" id="quizRetry">↻ Ulangi Level</button>'+
+      (quiz.level<2?'<button class="btn" type="button" id="quizNextLevel">Level Berikutnya →</button>':"")+"</div>";
+    $("quizRetry").addEventListener("click",function(){ startQuiz(quiz.level); });
+    var nl=$("quizNextLevel"); if(nl) nl.addEventListener("click",function(){ startQuiz(quiz.level+1); });
+    return;
+  }
+  var item=L.qs[quiz.idx];
+  card.innerHTML='<div class="quiz-meta"><span>'+L.name+" · Soal "+(quiz.idx+1)+" dari 3</span><span>Skor: <b class='mono' id='quizScore'>"+quiz.score+"</b></span></div>"+
+    '<div class="progress"><i style="width:'+(quiz.idx/3*100)+'%"></i></div>'+
+    '<p class="quiz-q">'+item.q+'</p><div class="opts">'+
+    item.opts.map(function(o,i){ return '<button type="button" data-opt="'+i+'"><span class="letter">'+"ABCD"[i]+"</span>"+o+"</button>"; }).join("")+
+    '</div><div class="feedback" id="quizFeedback"></div><div class="quiz-actions" id="quizActions"></div>';
+  Array.prototype.forEach.call(card.querySelectorAll("[data-opt]"),function(btn){
+    btn.addEventListener("click",function(){ answerQuiz(+btn.getAttribute("data-opt")); });
+  });
+}
+function answerQuiz(choice){
+  if(quiz.answered) return;
+  quiz.answered=true;
+  var item=QUIZ[quiz.level].qs[quiz.idx], correct=choice===item.ans;
+  if(correct) quiz.score++;
+  var qs=$("quizScore"); if(qs) qs.textContent=quiz.score;
+  Array.prototype.forEach.call($("quizCard").querySelectorAll("[data-opt]"),function(btn){
+    var i=+btn.getAttribute("data-opt"); btn.disabled=true;
+    if(i===item.ans) btn.classList.add("correct");
+    else if(i===choice) btn.classList.add("wrong");
+  });
+  var fb=$("quizFeedback");
+  fb.className="feedback show "+(correct?"ok":"no");
+  fb.innerHTML="<b>"+(correct?"✓ Benar!":"✕ Belum tepat.")+"</b> "+item.why;
+  var last=quiz.idx===2;
+  $("quizActions").innerHTML='<button class="btn primary" type="button" id="quizNext">'+(last?"Lihat Skor Akhir":"Soal Berikutnya →")+"</button>"+
+    '<button class="btn" type="button" id="quizRetry2">↻ Ulangi Level</button>';
+  $("quizNext").addEventListener("click",function(){
+    if(last){ quiz.done=true; } else { quiz.idx++; quiz.answered=false; }
+    renderQuiz();
+  });
+  $("quizRetry2").addEventListener("click",function(){ startQuiz(quiz.level); });
+}
+buildQuizLevels(); renderQuiz();
+
+/* ================= JAM, SPLASH, PROFIL, PIN, FULLSCREEN ================= */
+function tickClock(){
+  try{
+    var now=new Date();
+    var tgl=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Jakarta"}).format(now);
+    var jam=new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Jakarta"}).format(now);
+    $("clock").textContent=tgl+" · "+jam.replace(/\./g,":")+" WIB";
+  }catch(e){ $("clock").textContent=new Date().toLocaleString("id-ID"); }
+}
+tickClock(); setInterval(tickClock,1000);
+
+$("btnMulai").addEventListener("click",function(){ $("splash").classList.add("hide"); });
+
+function openModal(id){ $(id).classList.add("open"); }
+function closeModal(id){ $(id).classList.remove("open"); }
+Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){
+  b.addEventListener("click",function(){ closeModal(b.getAttribute("data-close")); });
+});
+Array.prototype.forEach.call(document.querySelectorAll(".modal"),function(m){
+  m.addEventListener("click",function(e){ if(e.target===m) m.classList.remove("open"); });
+});
+$("btnProfile").addEventListener("click",function(){ openModal("profileModal"); });
+
+function askPin(){
+  $("pinInput").value=""; $("pinErr").classList.remove("show");
+  openModal("pinModal");
+  setTimeout(function(){ $("pinInput").focus(); },60);
+}
+$("btnDownload").addEventListener("click",askPin);
+$("btnProfileDownload").addEventListener("click",function(){ closeModal("profileModal"); askPin(); });
+function doDownload(){
+  var clone=document.documentElement.cloneNode(true);
+  var sp=clone.querySelector("#splash"); if(sp) sp.classList.remove("hide");
+  Array.prototype.forEach.call(clone.querySelectorAll(".modal.open"),function(m){ m.classList.remove("open"); });
+  var pin=clone.querySelector("#pinInput"); if(pin) pin.removeAttribute("value");
+  var html="<!doctype html>\n"+clone.outerHTML;
+  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download="index.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+}
+function checkPin(){
+  if($("pinInput").value===DOWNLOAD_PIN){
+    closeModal("pinModal"); $("pinInput").value="";
+    doDownload();
+  } else {
+    $("pinErr").classList.add("show"); $("pinInput").value=""; $("pinInput").focus();
+  }
+}
+$("btnPinOk").addEventListener("click",checkPin);
+$("pinInput").addEventListener("keydown",function(e){ if(e.key==="Enter") checkPin(); });
+
+$("btnFullscreen").addEventListener("click",function(){
+  try{
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  }catch(e){}
+});
+
+/* ================= INIT ================= */
+buildPresets(); buildModes(); buildFields(); render();
+</script>
+</body>
+</html>
